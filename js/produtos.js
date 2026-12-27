@@ -4,9 +4,14 @@
  * ============================================================
  *
  * Tudo que muda com frequência fica aqui, sem precisar mexer no HTML:
- *   1. CONFIG   → número do WhatsApp e Instagram (usados no rodapé das
- *                 3 páginas e no botão "Enviar pedido pelo WhatsApp").
- *   2. PRODUTOS → itens que aparecem na página "Monte seu Pedido".
+ *   1. CONFIG     → número do WhatsApp e Instagram (usados no rodapé de
+ *                   todas as páginas e no botão de enviar o pedido).
+ *   2. ANTES_DE_PEDIR → prazo, entrega, pagamento e sinal.
+ *   3. CATEGORIAS → os blocos do cardápio: ordem, foto e frase de cada um.
+ *   4. PRODUTOS   → os itens dentro de cada bloco.
+ *
+ * Os sabores do "Monte seu bolo" ficam em js/bolo-opcoes.js e o Kit festa
+ * em js/kit-opcoes.js.
  *
  * Depois de salvar, recarregue o site com Ctrl + Shift + R.
  */
@@ -26,7 +31,92 @@ const CONFIG = {
 };
 
 /* ------------------------------------------------------------
- * 2. PRODUTOS (página "Monte seu Pedido")
+ * 2. ANTES DE PEDIR (aparece embaixo do cardápio)
+ * ------------------------------------------------------------
+ *   titulo:     nome curto da informação
+ *   texto:      a regra, em uma ou duas frases
+ *   confirmado: false → mostra a etiqueta "A confirmar" ao lado do título
+ *               true  → a etiqueta some
+ *
+ * Para acrescentar um item (ex.: horário de atendimento), copie um bloco.
+ */
+
+// PROVISÓRIO — exemplos: a confeiteira ainda não informou nenhuma destas regras
+const ANTES_DE_PEDIR = [
+  {
+    titulo: "Prazo",
+    texto: "Encomendas com pelo menos 5 dias de antecedência. A pronta entrega depende do que tiver no dia.",
+    confirmado: false,
+  },
+  {
+    titulo: "Entrega",
+    texto: "Em Fortaleza, com taxa conforme o bairro.",
+    confirmado: false,
+  },
+  {
+    titulo: "Retirada",
+    texto: "Sem taxa, no horário combinado pelo WhatsApp.",
+    confirmado: false,
+  },
+  {
+    titulo: "Pagamento",
+    texto: "Pix, dinheiro ou cartão.",
+    confirmado: false,
+  },
+  {
+    titulo: "Sinal",
+    texto: "Metade do valor para reservar a data e o restante na entrega.",
+    confirmado: false,
+  },
+];
+
+/* ------------------------------------------------------------
+ * 3. CATEGORIAS (os blocos do cardápio, na ordem em que aparecem)
+ * ------------------------------------------------------------
+ *   id:     nome usado no endereço (pedido.html#brigadeiros)
+ *   nome:   título do bloco. Precisa ser igual à "categoria" dos produtos
+ *   frase:  texto curto embaixo do título
+ *   imagem: foto do bloco, dentro da pasta imagens/
+ *   alt:    descrição da foto para quem não enxerga
+ *   montar: (opcional) link embaixo da lista, para a página de montar
+ *
+ * Um bloco sem nenhum produto não aparece no site.
+ */
+const CATEGORIAS = [
+  {
+    id: "bolos",
+    nome: "Bolos",
+    frase: "Para aniversários, casamentos ou só porque sim.",
+    imagem: "imagens/bolo.jpg",
+    alt: "Bolo de chocolate com ganache escorrendo e pérolas de chocolate",
+    montar: { pagina: "bolo.html", texto: "Prefere outro sabor? Monte seu bolo" },
+  },
+  {
+    id: "brigadeiros",
+    nome: "Brigadeiros",
+    frase: "Enrolados à mão, um por um.",
+    imagem: "imagens/brigadeiro.jpg",
+    alt: "Brigadeiros em forminhas de papel azul-claro",
+    montar: { pagina: "brigadeiro.html", texto: "Quer misturar sabores? Monte sua caixa" },
+  },
+  {
+    id: "cupcakes",
+    nome: "Cupcakes",
+    frase: "Decorados com o tema da sua festa.",
+    imagem: "imagens/cupcake.jpg",
+    alt: "Cupcakes com cobertura rosa, morango e fios de chocolate branco",
+  },
+  {
+    id: "brownies",
+    nome: "Brownies",
+    frase: "Úmidos por dentro, com casquinha por fora.",
+    imagem: "imagens/brownie.jpg",
+    alt: "Três brownies de chocolate empilhados",
+  },
+];
+
+/* ------------------------------------------------------------
+ * 4. PRODUTOS (os itens do cardápio)
  * ------------------------------------------------------------
  * Cada produto é um bloco { ... }, separado do próximo por vírgula.
  *
@@ -34,20 +124,20 @@ const CONFIG = {
  *   nome:      como aparece no site e na mensagem do WhatsApp
  *   descricao: frase curta embaixo do nome
  *   categoria: "Bolos" | "Brigadeiros" | "Cupcakes" | "Brownies"
- *              (pode criar outra, ex.: "Tortas" — ela vira um grupo novo)
- *   tipo:      "encomenda" → aba Encomendas | "pronta" → aba Pronta entrega
+ *              (para criar outra, acrescente também em CATEGORIAS)
+ *   tipo:      "encomenda" → precisa de alguns dias
+ *              "pronta"    → ganha a etiqueta "Pronta entrega"
  *   preco:     só o número, com ponto nos centavos (ex.: 90 ou 3.5)
  *   aPartirDe: true  → mostra "a partir de R$ 90,00"
  *              false → mostra o preço fechado "R$ 3,50"
- *   imagem:    caminho da foto dentro da pasta imagens/
  *
  * ADICIONAR: copie um bloco inteiro, cole abaixo e troque o id e os dados.
  * REMOVER:   apague o bloco inteiro, do "{" até o "},".
- * SEM PRONTA ENTREGA: apague todos os blocos com tipo "pronta" — as abas
- *                     somem sozinhas da página de pedido.
+ * SEM PRONTA ENTREGA: apague todos os blocos com tipo "pronta". O filtro
+ *                     some sozinho da página de pedido.
  */
 
-// PROVISÓRIO — trocar pelos produtos, preços e fotos reais
+// PROVISÓRIO — trocar pelos produtos e preços reais
 const PRODUTOS = [
   // ----- Encomendas -----
   {
@@ -58,7 +148,6 @@ const PRODUTOS = [
     tipo: "encomenda",
     preco: 90,
     aPartirDe: true,
-    imagem: "imagens/bolo.svg",
   },
   {
     id: "bolo-ninho-morango",
@@ -68,7 +157,6 @@ const PRODUTOS = [
     tipo: "encomenda",
     preco: 110,
     aPartirDe: true,
-    imagem: "imagens/bolo.svg",
   },
   {
     id: "brigadeiro-tradicional",
@@ -78,7 +166,6 @@ const PRODUTOS = [
     tipo: "encomenda",
     preco: 150,
     aPartirDe: true,
-    imagem: "imagens/brigadeiro.svg",
   },
   {
     id: "brigadeiro-gourmet",
@@ -88,7 +175,6 @@ const PRODUTOS = [
     tipo: "encomenda",
     preco: 190,
     aPartirDe: true,
-    imagem: "imagens/brigadeiro.svg",
   },
   {
     id: "cupcake-decorado",
@@ -98,7 +184,6 @@ const PRODUTOS = [
     tipo: "encomenda",
     preco: 84,
     aPartirDe: true,
-    imagem: "imagens/cupcake.svg",
   },
   {
     id: "brownie-caixa",
@@ -108,7 +193,6 @@ const PRODUTOS = [
     tipo: "encomenda",
     preco: 72,
     aPartirDe: true,
-    imagem: "imagens/brownie.svg",
   },
 
   // ----- Pronta entrega -----
@@ -120,7 +204,6 @@ const PRODUTOS = [
     tipo: "pronta",
     preco: 3.5,
     aPartirDe: false,
-    imagem: "imagens/brigadeiro.svg",
   },
   {
     id: "pronta-brownie",
@@ -130,7 +213,6 @@ const PRODUTOS = [
     tipo: "pronta",
     preco: 8,
     aPartirDe: false,
-    imagem: "imagens/brownie.svg",
   },
   {
     id: "pronta-cupcake",
@@ -140,9 +222,8 @@ const PRODUTOS = [
     tipo: "pronta",
     preco: 9,
     aPartirDe: false,
-    imagem: "imagens/cupcake.svg",
   },
 ];
 
 // (Técnico) Permite que os testes automáticos em tests/ leiam este arquivo. Não apague.
-if (typeof module !== "undefined") module.exports = { CONFIG, PRODUTOS };
+if (typeof module !== "undefined") module.exports = { CONFIG, ANTES_DE_PEDIR, CATEGORIAS, PRODUTOS };

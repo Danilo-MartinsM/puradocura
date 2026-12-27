@@ -3,9 +3,9 @@
   ============================================================
   NOSSA HISTÓRIA (historia.html)
   ============================================================
-  Ordem das seções: História (foto + texto) → Manifesto + selo → botão de pedido.
-  Partes que se repetem nas 3 páginas (index, historia, pedido):
-    - CABEÇALHO (logo + menu) e RODAPÉ. Se mudar um, mude nos outros dois.
+  Ordem das seções: História (foto + texto + citação) → Manifesto + selo → botão de pedido.
+  Partes que se repetem em todas as páginas (index, pedido, bolo, brigadeiro, kit, historia):
+    - CABEÇALHO (logo + menu) e RODAPÉ. Se mudar um, mude nos outros.
   Número do WhatsApp e @ do Instagram NÃO ficam aqui: estão em js/produtos.js.
   Cores, fontes e tamanhos ficam em css/estilo.css.
   Textos marcados com PROVISÓRIO devem ser trocados pelos reais.
@@ -16,7 +16,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Título da aba do navegador e descrição que aparece no Google/WhatsApp -->
   <title>Nossa história · Pura Doçura</title>
-  <meta name="description" content="Como nasceu a Pura Doçura, confeitaria artesanal feita à mão.">
+  <meta name="description" content="Como nasceu a Pura Doçura, confeitaria artesanal em Fortaleza: amor numa caixinha, feito à mão.">
+  <!-- Prévia do link quando compartilhado (WhatsApp, Instagram, Facebook).
+       Quando o site tiver endereço definitivo, troque o og:image pelo endereço
+       completo, ex.: https://puradocura.pages.dev/imagens/confeiteira-1600.jpg -->
+  <meta property="og:title" content="Nossa história · Pura Doçura">
+  <meta property="og:description" content="O que fazemos é levar amor numa caixinha: dura pouco, mas fica para sempre.">
+  <meta property="og:image" content="imagens/confeiteira-1600.jpg">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#FBF8F3">
   <!-- Ícone da aba do navegador -->
   <link rel="icon" href="imagens/simbolo-p.png">
   <!-- Fontes da marca (Google Fonts): Fraunces, Jost e Ballet -->
@@ -25,49 +33,67 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ballet:opsz@16..72&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&family=Jost:wght@400;500&display=swap">
   <!-- Estilo do site inteiro (cores, fontes, layout) -->
   <link rel="stylesheet" href="css/estilo.css">
-  <!-- Scripts: dados de contato e preenchimento do rodapé -->
+  <!-- Scripts (a ordem importa: primeiro os dados, por último o que usa todos) -->
   <script src="js/produtos.js" defer></script>
+  <script src="js/mensagem.js" defer></script>
+  <script src="js/carrinho.js" defer></script>
   <script src="js/layout.js" defer></script>
 </head>
 <body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
-  <!-- ===================== CABEÇALHO: logo + menu (igual nas 3 páginas) ===================== -->
+  <!-- ===================== CABEÇALHO: logo + menu (igual em todas as páginas) ===================== -->
   <header class="cabecalho">
     <div class="container cabecalho__conteudo">
       <a class="cabecalho__marca" href="index.html">
         <img src="imagens/simbolo-p.png" alt="">
         <span class="cabecalho__nome">Pura Doçura</span>
-        <span class="so-leitor">Pura Doçura — início</span>
+        <span class="so-leitor">Pura Doçura, início</span>
       </a>
       <nav aria-label="Principal">
         <!-- Menu: class="ativo" marca a página em que a pessoa está -->
         <ul class="menu">
-          <li><a href="index.html">Início</a></li>
-          <li><a href="historia.html" class="ativo" aria-current="page">Nossa história</a></li>
-          <li><a href="pedido.html">Pedido</a></li>
+          <li class="menu__inicio"><a href="index.html">Início</a></li>
+          <li><a href="pedido.html">Cardápio</a></li>
+          <li><a href="bolo.html">Monte o seu</a></li>
+          <li><a href="historia.html" class="ativo" aria-current="page">História</a></li>
         </ul>
       </nav>
     </div>
   </header>
 
-  <main>
-    <section class="secao">
-      <div class="container">
-        <div class="secao__cabeca">
-          <span class="rotulo">Nossa história</span>
-          <h1>Tudo começou <em>numa cozinha de casa</em></h1>
-          <svg class="onda" viewBox="0 0 140 12" aria-hidden="true"><path d="M2 6q8.5-6 17 0t17 0t17 0t17 0t17 0t17 0t17 0t17 0" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
-        </div>
+  <main id="conteudo" tabindex="-1">
+    <!-- ===================== HISTÓRIA =====================
+         Topo: foto da confeiteira + início da história.
+         Embaixo: o resto do texto e a citação final em destaque.
+         Cada <p> é um parágrafo; pode adicionar ou apagar parágrafos. -->
+    <section class="secao historia">
+      <div class="container historia__topo">
+        <!-- Foto: o navegador escolhe o tamanho certo (srcset) para cada tela -->
+        <figure class="historia__foto">
+          <img
+            src="imagens/confeiteira-retrato-900.jpg"
+            srcset="imagens/confeiteira-retrato-900.jpg 900w"
+            sizes="(min-width: 900px) 420px, 100vw"
+            alt="A confeiteira da Pura Doçura de dólmã branco, segurando uma faca e um batedor, com uma batedeira vermelha e livros de confeitaria à frente"
+            width="900" height="1125">
+        </figure>
 
-        <!-- PROVISÓRIO: troque pelo texto e pela foto reais.
-             Cada <p> é um parágrafo; pode adicionar ou apagar parágrafos. -->
-        <div class="duas-colunas">
-          <img src="imagens/historia.svg" alt="Foto provisória da confeiteira na cozinha" width="600" height="450">
-          <div>
-            <p>Em breve</p>
-          </div>
+        <div class="historia__intro">
+          <span class="rotulo">Nossa história</span>
+          <h1>O encanto <em>dos detalhes</em></h1>
+          <svg class="onda onda--esquerda" viewBox="0 0 140 12" aria-hidden="true"><path d="M2 6q8.5-6 17 0t17 0t17 0t17 0t17 0t17 0t17 0t17 0" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+          <p class="historia__lead">Desde criança, sempre fui apaixonada por coisas bonitas e pelo encanto dos detalhes, mas a confeitaria nunca tinha estado nos meus planos.</p>
+          <p>A virada aconteceu quando, ao lado do meu namorado, começamos a fazer doces para vender: ele já tinha prática e eu estava aprendendo.</p>
+          <p>Logo percebi o quanto a comida é uma arte capaz de emocionar, criar laços e despertar memórias que atravessam o tempo: de celebrar a vida em um bolo a reencontrar sabores e afetos da infância em uma única mordida.</p>
+          <p>Com muito estudo, passos firmes e o apoio de quem amo, escolhi fazer disso o meu caminho para espalhar amor e celebrar a vida.</p>
         </div>
       </div>
+
+      <!-- Citação em destaque (fecha a história) -->
+      <blockquote class="container citacao">
+        <p>O que fazemos é levar amor numa caixinha: <em>dura pouco, mas fica para sempre.</em></p>
+      </blockquote>
     </section>
 
     <!-- ===================== MANIFESTO (do manual de identidade) ===================== -->
@@ -92,12 +118,12 @@
           <image href="imagens/simbolo-p.png" x="61" y="50" width="28" height="50"/>
         </svg>
 
-        <p style="margin-top:2.5rem"><a class="botao" href="pedido.html">Faça seu pedido</a></p>
+        <p class="manifesto__acao"><a class="botao" href="pedido.html">Ver o cardápio</a></p>
       </div>
     </section>
   </main>
 
-  <!-- ===================== RODAPÉ (igual nas 3 páginas) =====================
+  <!-- ===================== RODAPÉ (igual em todas as páginas) =====================
        Os links de WhatsApp e Instagram são preenchidos sozinhos pelo js/layout.js
        usando os dados de js/produtos.js (CONFIG). Não precisa editar o href aqui. -->
   <footer class="rodape">
@@ -114,7 +140,7 @@
         <li><a data-instagram data-instagram-texto href="#" target="_blank" rel="noopener">Instagram</a></li>
       </ul>
       <!-- O ano é atualizado sozinho -->
-      <p class="rodape__copy">© <span data-ano>2026</span> Pura Doçura · Confeitaria artesanal</p>
+      <p class="rodape__copy">© <span data-ano>2026</span> Pura Doçura · Confeitaria artesanal · Fortaleza, CE</p>
     </div>
   </footer>
 

@@ -6,13 +6,9 @@
  * Quem usa estas funções é o js/pedido.js. Os testes ficam em tests/.
  *
  * O que dá para mudar aqui com segurança:
- *   - CATEGORIAS_CONHECIDAS: a ordem em que os grupos aparecem no pedido.
  *   - Os textos de erro em validarPedido.
  *   - O texto da mensagem em montarMensagem (veja o exemplo lá embaixo).
  */
-
-// Ordem dos grupos na página de pedido. Categorias novas aparecem depois destas.
-const CATEGORIAS_CONHECIDAS = ["Bolos", "Brigadeiros", "Cupcakes", "Brownies"];
 
 // Aceita 90, "90", "R$ 8,50". Devolve null se não der para ler um número.
 function lerPreco(valor) {
@@ -46,8 +42,9 @@ function itensEscolhidos(itens, tipo) {
  * Deixa a lista de produtos resistente a erros comuns de edição em produtos.js:
  * preço como texto, maiúsculas/espaços em tipo e categoria, id repetido.
  * Cada produto ganha uma "chave" única usada pela página de pedido.
+ * "categorias" é a lista de nomes conhecidos, para acertar maiúsculas.
  */
-function normalizarProdutos(lista) {
+function normalizarProdutos(lista, categorias = []) {
   const usadas = {};
   return lista.map((produto, indice) => {
     const tipoLido = String(produto.tipo ?? "").trim().toLowerCase();
@@ -58,7 +55,7 @@ function normalizarProdutos(lista) {
 
     const categoriaLida = String(produto.categoria ?? "").trim();
     const categoria =
-      CATEGORIAS_CONHECIDAS.find((c) => c.toLowerCase() === categoriaLida.toLowerCase()) ||
+      categorias.find((c) => c.toLowerCase() === categoriaLida.toLowerCase()) ||
       categoriaLida ||
       "Outros";
 
@@ -73,8 +70,8 @@ function normalizarProdutos(lista) {
 // Confere se dá para enviar. Devolve a lista do que falta (vazia = tudo certo).
 function validarPedido(pedido) {
   const erros = [];
-  if (!pedido.nome.trim()) erros.push("Informe seu nome.");
-  if (!pedido.itens.some((item) => item.quantidade > 0)) erros.push("Escolha pelo menos um item.");
+  if (!pedido.nome.trim()) erros.push("Escreva seu nome para a confeiteira saber quem está pedindo.");
+  if (!pedido.itens.some((item) => item.quantidade > 0)) erros.push("Seu pedido está vazio. Escolha pelo menos um doce.");
   return erros;
 }
 
@@ -86,6 +83,8 @@ function validarPedido(pedido) {
  *
  *   *Encomendas*            ← *texto* fica em negrito no WhatsApp
  *   - 1x Bolo de chocolate
+ *   - 1x Bolo montado para 10 a 20 pessoas
+ *      Massa: cacau        ← "detalhes" do item (só o que foi montado tem)
  *   Para: 10/12/2026
  *
  *   *Pronta entrega*
@@ -97,7 +96,8 @@ function validarPedido(pedido) {
  * atualize os exemplos em tests/mensagem.test.js.
  */
 function montarMensagem(pedido) {
-  const linhaItem = (item) => `- ${item.quantidade}x ${item.nome}`;
+  const linhaItem = (item) =>
+    [`- ${item.quantidade}x ${item.nome}`, ...(item.detalhes || []).map((d) => "   " + d)].join("\n");
   const nome = pedido.nome.replace(/\s+/g, " ").trim();
   const blocos = [`Olá! Meu nome é ${nome} e gostaria de fazer um pedido pelo site:`];
 
@@ -133,6 +133,5 @@ if (typeof module !== "undefined") {
     montarMensagem,
     linkWhatsApp,
     normalizarProdutos,
-    CATEGORIAS_CONHECIDAS,
   };
 }

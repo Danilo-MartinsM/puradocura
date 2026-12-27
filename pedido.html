@@ -1,13 +1,13 @@
 <!doctype html>
 <!--
   ============================================================
-  MONTE SEU PEDIDO (pedido.html)
+  CARDÁPIO E PEDIDO (pedido.html)
   ============================================================
-  A lista de produtos NÃO está neste arquivo: ela é montada pelo js/pedido.js
-  a partir dos produtos cadastrados em js/produtos.js.
-  Ordem: título → abas (Encomendas / Pronta entrega) → lista → formulário → botão.
-  Partes que se repetem nas 3 páginas (index, historia, pedido):
-    - CABEÇALHO (logo + menu) e RODAPÉ. Se mudar um, mude nos outros dois.
+  Os produtos NÃO estão neste arquivo: o js/cardapio.js monta a lista a
+  partir de js/produtos.js.
+  Ordem: título → atalhos → chamadas de montar → cardápio → Seu pedido.
+  Partes que se repetem em todas as páginas (index, pedido, bolo, brigadeiro, kit, historia):
+    - CABEÇALHO (logo + menu) e RODAPÉ. Se mudar um, mude nos outros.
   Número do WhatsApp e @ do Instagram NÃO ficam aqui: estão em js/produtos.js.
   Cores, fontes e tamanhos ficam em css/estilo.css.
   Textos marcados com PROVISÓRIO devem ser trocados pelos reais.
@@ -17,8 +17,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Título da aba do navegador e descrição que aparece no Google/WhatsApp -->
-  <title>Monte seu pedido · Pura Doçura</title>
+  <title>Cardápio · Pura Doçura</title>
   <meta name="description" content="Escolha seus doces e envie o pedido direto para o WhatsApp da Pura Doçura.">
+  <!-- Prévia do link quando compartilhado (WhatsApp, Instagram, Facebook).
+       Quando o site tiver endereço definitivo, troque o og:image pelo endereço
+       completo, ex.: https://puradocura.pages.dev/imagens/brigadeiro.jpg -->
+  <meta property="og:title" content="Cardápio · Pura Doçura">
+  <meta property="og:description" content="Escolha seus doces e envie o pedido direto para o WhatsApp da Pura Doçura.">
+  <meta property="og:image" content="imagens/brigadeiro.jpg">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#FBF8F3">
   <!-- Ícone da aba do navegador -->
   <link rel="icon" href="imagens/simbolo-p.png">
   <!-- Fontes da marca (Google Fonts): Fraunces, Jost e Ballet -->
@@ -27,91 +35,147 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ballet:opsz@16..72&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&family=Jost:wght@400;500&display=swap">
   <!-- Estilo do site inteiro (cores, fontes, layout) -->
   <link rel="stylesheet" href="css/estilo.css">
-  <!-- Scripts (a ordem importa):
-       produtos.js = dados | mensagem.js = monta a mensagem
-       layout.js = rodapé | pedido.js = faz a página funcionar -->
+  <link rel="stylesheet" href="css/bolo.css">
+  <link rel="stylesheet" href="css/brigadeiro.css">
+  <link rel="stylesheet" href="css/kit.css">
+  <link rel="stylesheet" href="css/cardapio.css">
+  <!-- Scripts (a ordem importa: primeiro os dados, por último o que usa todos) -->
   <script src="js/produtos.js" defer></script>
   <script src="js/mensagem.js" defer></script>
+  <script src="js/carrinho.js" defer></script>
   <script src="js/layout.js" defer></script>
+  <script src="js/montar.js" defer></script>
+  <script src="js/bolo-opcoes.js" defer></script>
+  <script src="js/bolo-escolha.js" defer></script>
+  <script src="js/bolo-desenho.js" defer></script>
+  <script src="js/brigadeiro-opcoes.js" defer></script>
+  <script src="js/brigadeiro-escolha.js" defer></script>
+  <script src="js/brigadeiro-desenho.js" defer></script>
+  <script src="js/kit-opcoes.js" defer></script>
+  <script src="js/kit-escolha.js" defer></script>
+  <script src="js/kit-desenho.js" defer></script>
+  <script src="js/cardapio.js" defer></script>
   <script src="js/pedido.js" defer></script>
 </head>
 <body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
-  <!-- ===================== CABEÇALHO: logo + menu (igual nas 3 páginas) ===================== -->
+  <!-- ===================== CABEÇALHO: logo + menu (igual em todas as páginas) ===================== -->
   <header class="cabecalho">
     <div class="container cabecalho__conteudo">
       <a class="cabecalho__marca" href="index.html">
         <img src="imagens/simbolo-p.png" alt="">
         <span class="cabecalho__nome">Pura Doçura</span>
-        <span class="so-leitor">Pura Doçura — início</span>
+        <span class="so-leitor">Pura Doçura, início</span>
       </a>
       <nav aria-label="Principal">
         <!-- Menu: class="ativo" marca a página em que a pessoa está -->
         <ul class="menu">
-          <li><a href="index.html">Início</a></li>
-          <li><a href="historia.html">Nossa história</a></li>
-          <li><a href="pedido.html" class="ativo" aria-current="page">Pedido</a></li>
+          <li class="menu__inicio"><a href="index.html">Início</a></li>
+          <li><a href="pedido.html" class="ativo" aria-current="page">Cardápio</a></li>
+          <li><a href="bolo.html">Monte o seu</a></li>
+          <li><a href="historia.html">História</a></li>
         </ul>
       </nav>
     </div>
   </header>
 
-  <main class="secao">
-    <div class="container pedido">
-      <!-- Título e explicação do topo -->
-      <div class="secao__cabeca">
-        <span class="rotulo">Monte seu pedido</span>
-        <h1>O que vai ser <em>hoje?</em></h1>
-        <p>Escolha os itens e envie pelo WhatsApp. A confeiteira responde para combinar sabores, valor final e entrega.</p>
-      </div>
-
-      <!-- Abas: somem sozinhas se não houver produtos de pronta entrega -->
-      <div class="abas" role="tablist" aria-label="Tipo de pedido" id="abas">
-        <button type="button" role="tab" class="aba" id="aba-encomenda" data-tipo="encomenda" aria-selected="true" tabindex="0" aria-controls="lista-produtos">Encomendas</button>
-        <button type="button" role="tab" class="aba" id="aba-pronta" data-tipo="pronta" aria-selected="false" tabindex="-1" aria-controls="lista-produtos">Pronta entrega</button>
-      </div>
-
-      <!-- Frase embaixo das abas (texto definido em DICAS, no js/pedido.js) -->
-      <p class="aba__dica" id="dica-aba"></p>
-
-      <!-- A lista de produtos é desenhada aqui dentro pelo js/pedido.js -->
-      <div id="lista-produtos" role="tabpanel" aria-labelledby="aba-encomenda"></div>
-
-      <!-- ===================== DADOS DO CLIENTE ===================== -->
-      <form class="pedido__form" id="form-pedido" novalidate>
-        <h2 class="pedido__titulo">Seus dados</h2>
-
-        <label class="campo">
-          <span class="campo__rotulo">Seu nome *</span>
-          <input type="text" id="campo-nome" name="nome" autocomplete="given-name" required>
-        </label>
-
-        <!-- Data: só aparece na aba Encomendas -->
-        <label class="campo" id="campo-data-wrap">
-          <span class="campo__rotulo">Para quando? (encomendas)</span>
-          <input type="date" id="campo-data" name="data">
-        </label>
-
-        <label class="campo">
-          <span class="campo__rotulo">Observação</span>
-          <textarea id="campo-obs" name="observacao" rows="3" placeholder="sabor, tema, tamanho, retirada ou entrega..."></textarea>
-        </label>
-
-        <!-- Aviso de erro ("Informe seu nome." etc.) — aparece só quando falta algo -->
-        <div class="pedido__aviso" id="aviso" role="alert" hidden></div>
-
-        <div class="pedido__envio">
-          <!-- "N itens escolhidos" (atualizado sozinho) -->
-          <p class="pedido__resumo" id="resumo" aria-live="polite">Nenhum item escolhido</p>
-          <button type="submit" class="botao botao--whatsapp">Enviar pedido pelo WhatsApp</button>
-          <!-- Nota sobre preço (texto definido em NOTAS, no js/pedido.js) -->
-          <p class="pedido__nota" id="nota-preco"></p>
-        </div>
-      </form>
+  <main id="conteudo" tabindex="-1">
+    <div class="container cardapio__topo">
+      <h1>O que vai ser <em>hoje?</em></h1>
+      <p>Escolha os doces e envie pelo WhatsApp. A confeiteira responde para combinar sabores, valor final e entrega.</p>
+      <p><a class="link-toque" href="#antes-de-pedir">Prazo, entrega e pagamento</a></p>
     </div>
+
+    <!-- Atalhos: um por bloco do cardápio (feitos pelo js/cardapio.js) -->
+    <div class="trilho">
+      <div class="container trilho__conteudo">
+        <nav aria-label="Partes do cardápio"><ul id="atalhos"></ul></nav>
+        <!-- Some sozinho se não houver produtos de pronta entrega -->
+        <label class="filtro" id="filtro-pronta">
+          <input type="checkbox" id="so-pronta">
+          <span>Só pronta entrega</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="container pedido">
+      <div class="pedido__cardapio">
+        <div class="chamadas" id="chamadas">
+          <a class="chamada" href="bolo.html">
+            <span class="chamada__desenho" id="chamada-bolo"></span>
+            <span class="chamada__texto">
+              <strong>Monte seu bolo</strong>
+              <span>Massa, recheio e cobertura à sua escolha.</span>
+              <span class="botao">Começar</span>
+            </span>
+          </a>
+          <a class="chamada" href="brigadeiro.html">
+            <span class="chamada__desenho" id="chamada-brigadeiros"></span>
+            <span class="chamada__texto">
+              <strong>Monte seus brigadeiros</strong>
+              <span>Sabores, enfeites e cores à sua escolha.</span>
+              <span class="botao">Começar</span>
+            </span>
+          </a>
+          <a class="chamada chamada--larga" href="kit.html">
+            <span class="chamada__desenho" id="chamada-kit"></span>
+            <span class="chamada__texto">
+              <strong>Kit festa</strong>
+              <span>Bolo, brigadeiros e cupcakes para todos os convidados.</span>
+              <span class="botao">Começar</span>
+            </span>
+          </a>
+        </div>
+        <div id="cardapio"></div>
+        <!-- Os itens vêm de ANTES_DE_PEDIR, em js/produtos.js -->
+        <section class="antes" id="antes-de-pedir" aria-labelledby="titulo-antes">
+          <h2 id="titulo-antes">Antes de pedir</h2>
+          <dl id="antes-lista"></dl>
+        </section>
+      </div>
+
+      <!-- ===================== SEU PEDIDO ===================== -->
+      <section class="sacola" id="seu-pedido" aria-labelledby="titulo-pedido">
+        <h2 id="titulo-pedido" tabindex="-1">Seu pedido</h2>
+        <ul class="resumo" id="resumo"></ul>
+        <p id="resumo-vazio">Ainda está vazio. Toque em “Adicionar” no cardápio ou monte <a href="bolo.html">um bolo</a>, <a href="brigadeiro.html">seus brigadeiros</a> ou <a href="kit.html">um kit festa</a>.</p>
+
+        <form id="form-pedido" novalidate>
+          <label class="campo">
+            <span class="campo__rotulo">Seu nome</span>
+            <input type="text" id="campo-nome" name="nome" autocomplete="given-name" required aria-describedby="aviso">
+          </label>
+
+          <!-- Data: some quando o pedido só tem pronta entrega -->
+          <label class="campo" id="campo-data-wrap">
+            <span class="campo__rotulo">Para que dia? <small>Encomendas precisam de alguns dias de antecedência.</small></span>
+            <input type="date" id="campo-data" name="data">
+          </label>
+
+          <label class="campo">
+            <span class="campo__rotulo">Observação <small>Tema da festa, retirada ou entrega, alergias.</small></span>
+            <textarea id="campo-obs" name="observacao" rows="2"></textarea>
+          </label>
+
+          <!-- Prévia da mensagem (texto em js/mensagem.js) -->
+          <details class="previa" id="previa" hidden>
+            <summary>Ver a mensagem que será enviada</summary>
+            <p id="previa-texto"></p>
+          </details>
+
+          <!-- Aviso do que falta. Só aparece ao tentar enviar -->
+          <div class="aviso" id="aviso" role="alert" hidden></div>
+
+          <button type="submit" class="botao botao--largo">Enviar pelo WhatsApp</button>
+          <p class="sacola__nota">Pagamento, entrega e valor final são combinados na conversa. <a href="#antes-de-pedir">Veja antes de pedir</a></p>
+        </form>
+      </section>
+    </div>
+    <p class="so-leitor" id="anuncio" role="status"></p>
   </main>
 
-  <!-- ===================== RODAPÉ (igual nas 3 páginas) =====================
+  <!-- ===================== RODAPÉ (igual em todas as páginas) =====================
        Os links de WhatsApp e Instagram são preenchidos sozinhos pelo js/layout.js
        usando os dados de js/produtos.js (CONFIG). Não precisa editar o href aqui. -->
   <footer class="rodape">
@@ -128,7 +192,7 @@
         <li><a data-instagram data-instagram-texto href="#" target="_blank" rel="noopener">Instagram</a></li>
       </ul>
       <!-- O ano é atualizado sozinho -->
-      <p class="rodape__copy">© <span data-ano>2026</span> Pura Doçura · Confeitaria artesanal</p>
+      <p class="rodape__copy">© <span data-ano>2026</span> Pura Doçura · Confeitaria artesanal · Fortaleza, CE</p>
     </div>
   </footer>
 

@@ -13,7 +13,7 @@ const {
   linkWhatsApp,
   normalizarProdutos,
 } = require("../js/mensagem.js");
-const { CONFIG, PRODUTOS } = require("../js/produtos.js");
+const { CONFIG, CATEGORIAS, PRODUTOS } = require("../js/produtos.js");
 
 test("formatarPreco", () => {
   assert.equal(formatarPreco(80, true), "a partir de R$ 80,00");
@@ -27,8 +27,8 @@ test("formatarData", () => {
 
 test("validarPedido exige nome e ao menos um item", () => {
   assert.deepEqual(validarPedido({ nome: "   ", data: "", observacao: "", itens: [] }), [
-    "Informe seu nome.",
-    "Escolha pelo menos um item.",
+    "Escreva seu nome para a confeiteira saber quem está pedindo.",
+    "Seu pedido está vazio. Escolha pelo menos um doce.",
   ]);
   assert.deepEqual(
     validarPedido({
@@ -37,7 +37,7 @@ test("validarPedido exige nome e ao menos um item", () => {
       observacao: "",
       itens: [{ nome: "Brownie", quantidade: 0, tipo: "pronta" }],
     }),
-    ["Escolha pelo menos um item."]
+    ["Seu pedido está vazio. Escolha pelo menos um doce."]
   );
   assert.deepEqual(
     validarPedido({
@@ -97,7 +97,7 @@ test("produtos.js tem dados válidos", () => {
   for (const p of PRODUTOS) {
     assert.ok(["encomenda", "pronta"].includes(p.tipo), `tipo inválido em ${p.id}`);
     assert.ok(p.preco > 0, `preço inválido em ${p.id}`);
-    assert.ok(["Bolos", "Brigadeiros", "Cupcakes", "Brownies"].includes(p.categoria), `categoria inválida em ${p.id}`);
+    assert.ok(CATEGORIAS.some((c) => c.nome === p.categoria), `categoria inválida em ${p.id}`);
   }
   assert.ok(CONFIG.whatsapp.replace(/\D/g, "").length >= 12);
 });
@@ -124,9 +124,19 @@ test("normalizarProdutos tolera erros comuns de edição", () => {
     { id: "a", nome: "A", categoria: "bolos", tipo: "Encomenda ", preco: "90" },
     { id: "a", nome: "A cópia", categoria: "Tortas", tipo: "pronta", preco: 10 },
     { id: "b", nome: "B", categoria: "Brownies", tipo: "xyz", preco: "R$ 90" },
-  ]);
+  ], ["Bolos", "Brownies"]);
   assert.deepEqual(lista.map((p) => p.chave), ["a", "a-2", "b"]);
   assert.deepEqual(lista.map((p) => p.categoria), ["Bolos", "Tortas", "Brownies"]);
   assert.deepEqual(lista.map((p) => p.tipo), ["encomenda", "pronta", "encomenda"]);
   assert.deepEqual(lista.map((p) => p.preco), [90, 10, 90]);
+});
+
+test("montarMensagem mostra os detalhes do bolo montado", () => {
+  const msg = montarMensagem({
+    nome: "Ana",
+    data: "2026-12-10",
+    observacao: "",
+    itens: [{ nome: "Bolo montado", quantidade: 1, tipo: "encomenda", detalhes: ["Massa: cacau", "Recheio: ninho"] }],
+  });
+  assert.ok(msg.includes("- 1x Bolo montado\n   Massa: cacau\n   Recheio: ninho\nPara: 10/12/2026"));
 });

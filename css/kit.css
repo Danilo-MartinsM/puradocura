@@ -1,0 +1,46 @@
+/* ============================================================
+   Kit festa: a mesa com bolo, brigadeiros e cupcakes (usada também no
+   início e no pedido) e o que só existe em kit.html.
+   ============================================================ */
+
+.kit {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 10 / 7;
+}
+
+.kit > div { position: absolute; }
+.kit__bolo { left: 0; top: 0; width: 66%; }
+.kit__caixa { right: 0; bottom: 0; width: 50%; }
+.kit__cupcakes { left: 2%; bottom: 0; width: 46%; }
+
+.kit--sem-cupcakes .kit__cupcakes { display: none; }
+.kit--sem-cupcakes .kit__bolo { top: 16%; }
+
+.cupcakes { display: block; width: 100%; height: auto; overflow: visible; }
+.cupcakes__forma,
+.cupcakes__confeito { fill: var(--cor-da-festa); transition: fill 0.4s ease; }
+.cupcakes__confeito { stroke: rgba(59, 38, 33, 0.35); stroke-width: 0.5; }
+
+/* ---------- Página ---------- */
+.vem-no-kit {
+  margin-top: 1rem;
+  padding: 0.9rem 1.1rem;
+  max-width: 30rem;
+  border-radius: var(--raio);
+  background: var(--amendoa);
+  line-height: 1.5;
+}
+
+.vem-no-kit p { margin: 0; }
+.vem-no-kit ul { margin: 0.2rem 0 0; padding-left: 1.2rem; }
+
+@media (max-width: 639px) {
+  #opcoes-convidados { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #opcoes-convidados .opcao { justify-content: center; }
+  .montar__desenho--kit { width: min(100%, max(236px, 40vh)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cupcakes * { transition: none !important; }
+}

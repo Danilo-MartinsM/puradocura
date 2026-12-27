@@ -1,0 +1,151 @@
+<!doctype html>
+<!--
+  ============================================================
+  MONTE SEU BOLO (bolo.html)
+  ============================================================
+  As opções NÃO estão neste arquivo: ficam em js/bolo-opcoes.js.
+  O desenho é feito por js/bolo-desenho.js e a página funciona com js/bolo-pagina.js.
+  Partes que se repetem em todas as páginas (index, pedido, bolo, brigadeiro, kit, historia):
+    - CABEÇALHO (logo + menu) e RODAPÉ. Se mudar um, mude nos outros.
+  Número do WhatsApp e @ do Instagram NÃO ficam aqui: estão em js/produtos.js.
+  Cores, fontes e tamanhos ficam em css/estilo.css.
+  Textos marcados com PROVISÓRIO devem ser trocados pelos reais.
+-->
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Título da aba do navegador e descrição que aparece no Google/WhatsApp -->
+  <title>Monte seu bolo · Pura Doçura</title>
+  <meta name="description" content="Escolha massa, recheio e cobertura, veja como o bolo fica e envie pelo WhatsApp.">
+  <!-- Prévia do link quando compartilhado (WhatsApp, Instagram, Facebook).
+       Quando o site tiver endereço definitivo, troque o og:image pelo endereço
+       completo, ex.: https://puradocura.pages.dev/imagens/bolo.jpg -->
+  <meta property="og:title" content="Monte seu bolo · Pura Doçura">
+  <meta property="og:description" content="Escolha massa, recheio e cobertura, veja como o bolo fica e envie pelo WhatsApp.">
+  <meta property="og:image" content="imagens/bolo.jpg">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#FBF8F3">
+  <!-- Ícone da aba do navegador -->
+  <link rel="icon" href="imagens/simbolo-p.png">
+  <!-- Fontes da marca (Google Fonts): Fraunces, Jost e Ballet -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ballet:opsz@16..72&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&family=Jost:wght@400;500&display=swap">
+  <!-- Estilo do site inteiro (cores, fontes, layout) -->
+  <link rel="stylesheet" href="css/estilo.css">
+  <link rel="stylesheet" href="css/bolo.css">
+  <!-- Scripts (a ordem importa: primeiro os dados, por último o que usa todos) -->
+  <script src="js/produtos.js" defer></script>
+  <script src="js/mensagem.js" defer></script>
+  <script src="js/carrinho.js" defer></script>
+  <script src="js/layout.js" defer></script>
+  <script src="js/montar.js" defer></script>
+  <script src="js/bolo-opcoes.js" defer></script>
+  <script src="js/bolo-escolha.js" defer></script>
+  <script src="js/bolo-desenho.js" defer></script>
+  <script src="js/bolo-pagina.js" defer></script>
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <!-- ===================== CABEÇALHO: logo + menu (igual em todas as páginas) ===================== -->
+  <header class="cabecalho">
+    <div class="container cabecalho__conteudo">
+      <a class="cabecalho__marca" href="index.html">
+        <img src="imagens/simbolo-p.png" alt="">
+        <span class="cabecalho__nome">Pura Doçura</span>
+        <span class="so-leitor">Pura Doçura, início</span>
+      </a>
+      <nav aria-label="Principal">
+        <!-- Menu: class="ativo" marca a página em que a pessoa está -->
+        <ul class="menu">
+          <li class="menu__inicio"><a href="index.html">Início</a></li>
+          <li><a href="pedido.html">Cardápio</a></li>
+          <li><a href="bolo.html" class="ativo" aria-current="page">Monte o seu</a></li>
+          <li><a href="historia.html">História</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo" tabindex="-1">
+    <div class="montar">
+      <!-- O bolo, sempre à vista -->
+      <div class="montar__palco">
+        <div class="montar__desenho" id="desenho"></div>
+        <p class="montar__frase" id="frase" role="status"></p>
+      </div>
+
+      <form class="montar__opcoes" id="form-bolo">
+        <nav class="troca" aria-label="O que montar">
+          <a href="bolo.html" aria-current="page">Bolo</a>
+          <a href="brigadeiro.html">Brigadeiros</a>
+          <a href="kit.html">Kit festa</a>
+        </nav>
+        <h1>Monte <em>seu bolo</em></h1>
+        <p>Vá tocando nas opções: o desenho muda junto.</p>
+
+        <fieldset class="grupo">
+          <legend>Para quantas pessoas?</legend>
+          <div class="opcoes" id="opcoes-pessoas"></div>
+        </fieldset>
+        <fieldset class="grupo">
+          <legend>Massa</legend>
+          <div class="opcoes" id="opcoes-massa"></div>
+        </fieldset>
+        <fieldset class="grupo" aria-describedby="ajuda-recheio">
+          <legend>Recheio</legend>
+          <p class="grupo__ajuda" id="ajuda-recheio">Escolha um ou dois. Ao marcar um terceiro, o primeiro sai.</p>
+          <div class="opcoes" id="opcoes-recheio"></div>
+        </fieldset>
+        <fieldset class="grupo">
+          <legend>Cobertura</legend>
+          <div class="opcoes" id="opcoes-cobertura"></div>
+        </fieldset>
+        <!-- Os sabores mudam com o tipo; some no bolo sem cobertura -->
+        <fieldset class="grupo" id="grupo-sabor">
+          <legend id="titulo-sabor">Sabor da cobertura</legend>
+          <div class="opcoes" id="opcoes-sabor"></div>
+        </fieldset>
+        <fieldset class="grupo">
+          <legend>Por cima</legend>
+          <div class="opcoes" id="opcoes-finalizacao"></div>
+        </fieldset>
+        <div class="grupo campo">
+          <label for="campo-plaquinha">Quer escrever algo no bolo?</label>
+          <input type="text" id="campo-plaquinha" name="plaquinha" autocomplete="off" placeholder="Ex.: Parabéns, Lia">
+        </div>
+
+        <p class="montar__preco" id="preco"></p>
+        <div class="montar__acoes">
+          <button type="submit" class="botao" id="guardar">Colocar no pedido</button>
+          <button type="button" class="botao botao--contorno" id="sortear">Me surpreenda</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <!-- ===================== RODAPÉ (igual em todas as páginas) =====================
+       Os links de WhatsApp e Instagram são preenchidos sozinhos pelo js/layout.js
+       usando os dados de js/produtos.js (CONFIG). Não precisa editar o href aqui. -->
+  <footer class="rodape">
+    <div class="container">
+      <div class="assinatura assinatura--clara">
+        <img class="assinatura__simbolo" src="imagens/simbolo-p-claro.png" alt="">
+        <span class="assinatura__pura">Pura</span>
+        <span class="assinatura__docura">Doçura</span>
+      </div>
+      <!-- Frase do manifesto da marca -->
+      <p class="rodape__frase">feito à mão, feito com amor, feito para você</p>
+      <ul class="rodape__links">
+        <li><a data-whatsapp href="#" target="_blank" rel="noopener">WhatsApp</a></li>
+        <li><a data-instagram data-instagram-texto href="#" target="_blank" rel="noopener">Instagram</a></li>
+      </ul>
+      <!-- O ano é atualizado sozinho -->
+      <p class="rodape__copy">© <span data-ano>2026</span> Pura Doçura · Confeitaria artesanal · Fortaleza, CE</p>
+    </div>
+  </footer>
+
+</body>
+</html>
